@@ -162,10 +162,10 @@ function listMenus() {
       <button type="button" class="fbox ${text ? "has" : ""}" id="${id}"><span>${text || ph}</span><img src="${A(icon)}" alt=""></button>${open || ""}</div>`;
     const statusList = ui.statusOpen
       ? `<div class="status-list">${["Refunded", "Refund initiated", "Pending", "Failed", "Success"].map((o) => `<button type="button" data-fstatus="${o}"><i style="background:${STATUS_DOT[o]}"></i>${o}</button>`).join("")}</div>` : "";
-    const canApply = !!d.date;
+    const canApply = !!(d.date || d.time || d.status);
     const canReset = !!(d.date || d.time || d.status || hasFilter());
     return `<div class="menu filter-pop" style="top:52px;right:16px">
-      ${field("Date", true, "fDateBtn", fmtDate(d.date), "Select date", "filter-calendar.svg")}
+      ${field("Date", false, "fDateBtn", fmtDate(d.date), "Select date", "filter-calendar.svg")}
       ${field("Time", false, "fTimeBtn", fmtTime(d.time), "Select time", "filter-chevron.svg")}
       ${field("Status", false, "fStatusBtn", d.status, "Select status", "filter-chevron.svg", statusList)}
       <input type="date" id="fDate" value="${d.date}" tabindex="-1" aria-hidden="true">
@@ -501,7 +501,7 @@ document.addEventListener("click", (e) => {
     if (q("#fTimeBtn")) { const el = document.getElementById("fTime"); return el.showPicker ? el.showPicker() : el.click(); }
     if (q("#fStatusBtn")) { ui.statusOpen = !ui.statusOpen; return render(); }
     const fs = q("[data-fstatus]"); if (fs) { ui.fd.status = fs.dataset.fstatus; ui.statusOpen = false; return render(); }
-    if (q("#fApply") && ui.fd.date) { ui.filter = { ...ui.fd }; ui.menu = null; return render(); }
+    if (q("#fApply") && (ui.fd.date || ui.fd.time || ui.fd.status)) { ui.filter = { ...ui.fd }; ui.menu = null; return render(); }
     if (q("#fReset")) { ui.filter = { date: "", time: "", status: "" }; ui.fd = { date: "", time: "", status: "" }; ui.statusOpen = false; ui.menu = null; return render(); }
     if (q("#export")) {
       const rows = TXNS.filter((x) => ui.selected.has(x.irn));
