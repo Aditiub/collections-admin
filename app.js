@@ -43,7 +43,7 @@ const STATUS_STATE = { Refunded: "refunded", Failed: "failed", Success: "success
 /* mutable per-transaction state (so the refund flow actually moves a payment between states) */
 const live = {}; // irn -> { state, refundSecs, sent }
 const stateOf = (t) => (live[t.irn] && live[t.irn].state) || STATUS_STATE[t.status];
-let ui = { selected: new Set(), page: 2, query: "", filter: { status: "All" }, menu: null, modal: null, dismissed: {} };
+let ui = { selected: new Set(), page: 2, query: "", filter: { date: "", time: "", status: "" }, fd: null, statusOpen: false, menu: null, modal: null, dismissed: {} };
 
 const $root = document.getElementById("root");
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -64,11 +64,23 @@ function sidebar(detail) {
 }
 
 /* ---------- list ---------- */
+const toMin = (tm) => { const [h, rest] = tm.split(":"); const [m, ap] = rest.split(" "); return ((+h % 12) + (ap === "PM" ? 12 : 0)) * 60 + +m; };
+const fmtDate = (d) => (d ? new Date(d + "T00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "");
+const fmtTime = (t) => { if (!t) return ""; const [h, m] = t.split(":"); return `${(+h % 12) || 12}:${m} ${+h >= 12 ? "PM" : "AM"}`; };
+function matchesFilter(t) {
+  const f = ui.filter;
+  if (f.status && t.status !== f.status) return false;
+  if (f.date && f.date !== "2026-10-29") return false; // mock data is all 29 Oct 2026
+  if (f.time && toMin(t.time) < +f.time.split(":")[0] * 60 + +f.time.split(":")[1]) return false;
+  return true;
+}
+const hasFilter = () => !!(ui.filter.date || ui.filter.time || ui.filter.status);
+
 function listView() {
   const rows = TXNS.filter((t) => {
     const q = ui.query.trim().toLowerCase();
     if (q && !(t.irn + t.order + t.customer + t.utr).toLowerCase().includes(q)) return false;
-    if (ui.filter.status !== "All" && t.status !== ui.filter.status) return false;
+    if (!matchesFilter(t)) return false;
     return true;
   });
   const n = ui.selected.size;
@@ -123,7 +135,7 @@ function listView() {
           ${n
             ? `<button class="btn-primary" id="export">Export CSV</button>`
             : `<label class="search"><img src="${A("imgFrame12.svg")}" alt=""><input id="q" placeholder="Search" value="${esc(ui.query)}"></label>
-               <button class="btn-outline" id="filterBtn"><img src="${A("imgFrame13.svg")}" alt="">Filter</button>`}
+               <button class="btn-outline ${hasFilter() ? "active" : ""}" id="filterBtn"><img src="${A("imgFrame13.svg")}" alt="">Filter</button>`}
         </div>
       </div>
       <div class="table-wrap"><table>
@@ -145,17 +157,27 @@ function listView() {
 function listMenus() {
   if (!ui.menu) return "";
   if (ui.menu.type === "filter") {
-    const opts = ["All", "Success", "Failed", "Pending", "Refunded", "Refund initiated"].map((s) => `<option ${ui.filter.status === s ? "selected" : ""}>${s}</option>`).join("");
+    const d = ui.fd;
+    const field = (label, req, id, text, ph, icon, open) => `<div class="ff"><div class="fl">${label}${req ? '<i>*</i>' : ""}</div>
+      <button type="button" class="fbox ${text ? "has" : ""}" id="${id}"><span>${text || ph}</span><img src="${A(icon)}" alt=""></button>${open || ""}</div>`;
+    const statusList = ui.statusOpen
+      ? `<div class="status-list">${["Refunded", "Refund initiated", "Pending", "Failed", "Success"].map((o) => `<button type="button" data-fstatus="${o}"><i style="background:${STATUS_DOT[o]}"></i>${o}</button>`).join("")}</div>` : "";
+    const canApply = !!d.date;
+    const canReset = !!(d.date || d.time || d.status || hasFilter());
     return `<div class="menu filter-pop" style="top:52px;right:16px">
-      <div><label>Date</label><input type="text" value="20 Dec - 24 Jan" readonly></div>
-      <div><label>Status</label><select id="fStatus">${opts}</select></div>
-      <div class="row"><button class="btn-outline" id="fReset">Reset</button><button class="btn-primary" id="fApply">Apply</button></div></div>`;
+      ${field("Date", true, "fDateBtn", fmtDate(d.date), "Select date", "filter-calendar.svg")}
+      ${field("Time", false, "fTimeBtn", fmtTime(d.time), "Select time", "filter-chevron.svg")}
+      ${field("Status", false, "fStatusBtn", d.status, "Select status", "filter-chevron.svg", statusList)}
+      <input type="date" id="fDate" value="${d.date}" tabindex="-1" aria-hidden="true">
+      <input type="time" id="fTime" value="${d.time}" tabindex="-1" aria-hidden="true">
+      <div class="ffoot"><button type="button" class="fbtn reset ${canReset ? "on" : ""}" id="fReset" ${canReset ? "" : "disabled"}>Reset</button>
+        <button type="button" class="fbtn apply ${canApply ? "on" : ""}" id="fApply" ${canApply ? "" : "disabled"}>Apply</button></div></div>`;
   }
   const t = TXNS.find((x) => x.irn === ui.menu.irn);
-  return `<div class="menu" style="top:${ui.menu.y}px;right:44px">
-    <button data-act="open" data-irn="${t.irn}">View details</button>
+  const canRefund = STATUS_STATE[t.status] === "success";
+  return `<div class="menu row-menu" style="top:${ui.menu.y}px;right:44px">
     <button data-act="receipt" data-irn="${t.irn}">Download receipt</button>
-    ${STATUS_STATE[t.status] === "success" ? `<button data-act="refund" data-irn="${t.irn}">Refund payment</button>` : ""}
+    <button data-act="${canRefund ? "refund" : "noop"}" data-irn="${t.irn}" ${canRefund ? "" : 'class="dis" title="Only successful payments can be refunded"'}>Refund Payment</button>
     <button data-act="share" data-irn="${t.irn}">Share</button></div>`;
 }
 
@@ -452,6 +474,7 @@ document.addEventListener("click", (e) => {
     const a = act.dataset.act;
     const tx = act.dataset.irn ? TXNS.find((x) => x.irn === act.dataset.irn) : t;
     ui.menu = null;
+    if (a === "noop") return;
     if (a === "open") { location.hash = `#/t/${tx.irn}`; return; }
     if (a === "receipt") { toast("Receipt downloaded"); return render(); }
     if (a === "hold") { toast("Transaction held"); return; }
@@ -473,9 +496,13 @@ document.addEventListener("click", (e) => {
 
   // list
   if (route.name === "list") {
-    if (q("#filterBtn")) { ui.menu = ui.menu ? null : { type: "filter" }; return render(); }
-    if (q("#fApply")) { ui.filter.status = document.getElementById("fStatus").value; ui.menu = null; return render(); }
-    if (q("#fReset")) { ui.filter.status = "All"; ui.menu = null; return render(); }
+    if (q("#filterBtn")) { ui.menu = ui.menu && ui.menu.type === "filter" ? null : { type: "filter" }; ui.fd = { ...ui.filter }; ui.statusOpen = false; return render(); }
+    if (q("#fDateBtn")) { const el = document.getElementById("fDate"); return el.showPicker ? el.showPicker() : el.click(); }
+    if (q("#fTimeBtn")) { const el = document.getElementById("fTime"); return el.showPicker ? el.showPicker() : el.click(); }
+    if (q("#fStatusBtn")) { ui.statusOpen = !ui.statusOpen; return render(); }
+    const fs = q("[data-fstatus]"); if (fs) { ui.fd.status = fs.dataset.fstatus; ui.statusOpen = false; return render(); }
+    if (q("#fApply") && ui.fd.date) { ui.filter = { ...ui.fd }; ui.menu = null; return render(); }
+    if (q("#fReset")) { ui.filter = { date: "", time: "", status: "" }; ui.fd = { date: "", time: "", status: "" }; ui.statusOpen = false; ui.menu = null; return render(); }
     if (q("#export")) {
       const rows = TXNS.filter((x) => ui.selected.has(x.irn));
       const csv = ["IRN,Order,Customer,Method,UTR,Amount,Status", ...rows.map((r) => [r.irn, r.order, r.customer, r.method, r.utr, r.amount, r.status].join(","))].join("\n");
@@ -483,7 +510,7 @@ document.addEventListener("click", (e) => {
       return toast(`Exported ${rows.length} rows`);
     }
     if (q("#all")) {
-      const vis = TXNS.filter((x) => ui.filter.status === "All" || x.status === ui.filter.status);
+      const vis = TXNS.filter(matchesFilter);
       const all = vis.every((x) => ui.selected.has(x.irn));
       vis.forEach((x) => (all ? ui.selected.delete(x.irn) : ui.selected.add(x.irn)));
       return render();
@@ -500,6 +527,8 @@ document.addEventListener("click", (e) => {
 });
 
 document.addEventListener("input", (e) => {
+  if (e.target.id === "fDate" && ui.fd) { ui.fd.date = e.target.value; render(); }
+  if (e.target.id === "fTime" && ui.fd) { ui.fd.time = e.target.value; render(); }
   if (e.target.id === "q") { ui.query = e.target.value; render(true); }
   if (e.target.id === "rAmt" && ui.modal) {
     const raw = e.target.value.replace(/[^\d.]/g, "");
