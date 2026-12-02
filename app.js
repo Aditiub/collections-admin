@@ -130,10 +130,10 @@ function listView() {
     </section>
     <section class="card table-card">
       <div class="table-head">
-        ${n ? `<div class="bulk-title"><h2>${n} Selected</h2></div>` : `<h2>All</h2>`}
+        ${n ? `<h2 class="bulk-count">${n} Selected</h2>` : `<h2>All</h2>`}
         <div class="tools">
           ${n
-            ? `<button class="btn-primary" id="export">Export CSV</button>`
+            ? `<button class="btn-export" id="export"><img src="${A("download-export.svg")}" alt="">Export (${n})</button>`
             : `<label class="search"><img src="${A("imgFrame12.svg")}" alt=""><input id="q" placeholder="Search" value="${esc(ui.query)}"></label>
                <button class="btn-outline ${hasFilter() ? "active" : ""}" id="filterBtn"><img src="${A("imgFrame13.svg")}" alt="">Filter</button>`}
         </div>
@@ -232,7 +232,7 @@ function model(t, state) {
           step("Declined by bank", [`${t.time} · Code 05 · Do not honour`], "bad", { ip: 1 }),
           step("Settlement", ["Not applicable"], "")) },
         customer: cust("ICICI Bank").map((r) => (r[0] === "Method" ? ["Method", "Credit Card ••4242"] : r)),
-        actions: ["resend", "shareFail"],
+        actions: ["shareFail", "resend"],
         alert: { kind: "error", title: "Payment failed · Card declined by the issuing bank", text: "Bank code 05 · Do not honour. No money was collected. If the customer was debited, it is reversed automatically in 5–7 working days." } };
     case "pending":
       return { ...common,

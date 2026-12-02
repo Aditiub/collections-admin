@@ -153,7 +153,9 @@ tbody tr.sel td { background: var(--primary-container); }
 .pager button.nav img { width: 16px; height: 16px; }
 .pager button.cur { background: var(--btn); color: #fff; }
 .pager .gap { width: 4px; }
-.bulk-title { display: flex; align-items: center; gap: 8px; }
+.table-head h2.bulk-count { font-size: 14px; line-height: 16px; }
+.btn-export { min-width: 128px; white-space: nowrap; height: 40px; border-radius: 20px; background: var(--primary); color: #fff; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; line-height: 16px; font-weight: 600; padding: 0 24px; }
+.btn-export img { width: 16px; height: 16px; }
 
 /* menus / popovers */
 .menu { position: absolute; z-index: 30; background: var(--surface); border-radius: 12px; box-shadow: 0 4px 16px rgba(37,37,60,.16); border: .5px solid var(--border); padding: 6px; min-width: 168px; }
