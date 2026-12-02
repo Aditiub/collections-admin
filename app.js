@@ -108,7 +108,7 @@ function listView() {
         <div class="tile big hero">
           <div class="top"><div class="hdr"><span class="icon-tile" style="background:var(--success-c)"><img src="${A("imgIconLandmark.svg")}" alt=""></span><span class="lbl">Todays collection</span></div>
             <span class="trend"><img src="${A("imgVector.svg")}" alt="">12% vs last period</span></div>
-          <div class="bottom"><div class="amt"><b>₹9,27,700.48</b><span>(19,785)</span></div><img class="spark" src="${A("imgSparkline.svg")}" alt=""></div>
+          <div class="bottom"><div class="amt"><b>₹9,27,700.48</b><span>(19,785)</span></div><div class="spark"><img src="${A("imgSparkline.svg")}" alt=""></div></div>
         </div>
         <div class="tile big refunds-tile">
           <div class="left"><div class="hdr"><span class="icon-tile" style="background:var(--primary-container)"><img src="${A("imgIconRefresh.svg")}" alt=""></span><span class="lbl">Refunds</span></div>
