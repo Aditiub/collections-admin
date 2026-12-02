@@ -1,0 +1,13 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="225" height="56" viewBox="0 0 225 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Sparkline" opacity="0.6">
+<path id="Vector" opacity="0.5" d="M1.00021 46C5.70021 45 19.7002 40.3 29.0002 40C38.3002 40 47.7002 44 57.0002 44C66.3002 42.7 75.7002 33.3 85.0002 32C94.3002 32 103.7 36 113 36C122.3 34.7 131.7 27.7 141 24C150.3 20.3 159.7 15.3 169 14C178.3 14 188.3 16 197 16C205.7 14.3 217 6 221 4V56H1.00021V46Z" fill="url(#paint0_linear_0_399)"/>
+<path id="Vector_2" d="M1.00021 46C5.70021 45 19.7002 40.3 29.0002 40C38.3002 40 47.7002 44 57.0002 44C66.3002 42.7 75.7002 33.3 85.0002 32C94.3002 32 103.7 36 113 36C122.3 34.7 131.7 27.7 141 24C150.3 20.3 159.7 15.3 169 14C178.3 14 188.3 16 197 16C205.7 14.3 217 6 221 4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="white"/>
+<circle id="Sparkline dot" cx="221" cy="4" r="4" fill="white"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_399" x1="111" y1="4" x2="111" y2="56" gradientUnits="userSpaceOnUse">
+<stop stop-color="white" stop-opacity="0.32"/>
+<stop offset="1" stop-color="white" stop-opacity="0"/>
+</linearGradient>
+</defs>
+</svg>
