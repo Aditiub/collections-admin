@@ -100,7 +100,7 @@ function listView() {
   return `<div class="app">${sidebar(false)}
   <main class="main">
     <header class="topnav">
-      <div class="title"><h1>Collections</h1><img class="dot" src="${A("imgDot.svg")}" alt=""><span class="date">20 Dec - 24 Jan</span></div>
+      <div class="title"><h1>PG Collections</h1><img class="dot" src="${A("imgDot.svg")}" alt=""><span class="date">20 Dec - 24 Jan</span></div>
       <div class="actions"><img src="${A("imgNotifications.svg")}" width="36" height="36" alt="Calendar"><button class="icon-btn"><img src="${A("imgIconBell.svg")}" alt="Notifications"></button><div class="user-avatar">AD</div></div>
     </header>
     <section class="metrics">
